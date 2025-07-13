@@ -5,7 +5,7 @@ use digest::zeroize::Zeroize;
 
 macro_rules! impl_vector4 {
     ($vec:ident, $word:ident) => {
-        #[derive(Clone, Copy, Debug)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         #[repr(C)]
         pub(crate) struct $vec(
             pub(crate) $word,
