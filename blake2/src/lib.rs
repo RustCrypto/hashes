@@ -29,6 +29,7 @@ use digest::zeroize::{Zeroize, ZeroizeOnDrop};
 
 mod consts;
 
+/// SIMD vector operations and types for Blake2 compression function.
 pub mod simd;
 
 #[macro_use]
