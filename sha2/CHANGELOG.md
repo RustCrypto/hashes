@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.11.3 (UNRELEASED)
+## 0.11.3 (2026-11-30)
 ### Fixed
 - `sha256/aarch64_sha2` and `sha512/aarch64_sha3` backends for big-endian targets ([#957])
 - Compilation error for explicitly selected `aarch64-sha2` backend ([#958])
@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#958]: https://github.com/RustCrypto/hashes/pull/958
 [#960]: https://github.com/RustCrypto/hashes/pull/960
 
-## 0.11.2 (2026-11-25)
+## 0.11.2 (2026-11-25) [YANKED]
 ### Fixed
 - SHA-512 `riscv-zknh` backend selection ([#935])
 - Respect precedence of the `sha2_backend` configuration flag over `sha2_256/512_backend` ([#948])
