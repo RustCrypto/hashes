@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.11.3 (UNRELEASED)
 ### Fixed
+- `sha256/aarch64_sha2` and `sha512/aarch64_sha3` backends for big-endian targets ([#957])
 - Compilation error for explicitly selected `aarch64-sha2` backend [#958]
 
+[#957]: https://github.com/RustCrypto/hashes/pull/957
 [#958]: https://github.com/RustCrypto/hashes/pull/958
 
 ## 0.11.2 (2026-11-25)
