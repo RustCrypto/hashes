@@ -17,7 +17,7 @@ pub(super) fn compress(state: &mut [u64; 8], blocks: &[[u8; 128]]) {
         let ef_orig = ef;
         let gh_orig = gh;
 
-        // Load the message block into vectors, assuming little endianness.
+        // Load the message block into vectors as big-endian 64-bit words.
         let [
             mut s0,
             mut s1,
@@ -172,10 +172,14 @@ fn rk(i: usize) -> uint64x2_t {
 #[inline]
 #[target_feature(enable = "neon")]
 fn load_block(block: &[u8; 128]) -> [uint64x2_t; 8] {
+    let (chunks, tail) = block.as_chunks::<16>();
+    assert!(tail.is_empty());
+
     core::array::from_fn(|i| {
-        let chunk = &block[16 * i..][..16];
-        let b = unsafe { vld1q_u8(chunk.as_ptr()) };
-        vreinterpretq_u64_u8(vrev64q_u8(b))
+        let c = unsafe { vld1q_u8(chunks[i].as_ptr()) };
+        #[cfg(target_endian = "little")]
+        let c = vrev64q_u8(c);
+        vreinterpretq_u64_u8(c)
     })
 }
 
