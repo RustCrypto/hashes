@@ -95,7 +95,7 @@ fn rk(i: usize) -> uint32x4_t {
 fn load_block(block: &[u8; 64]) -> [uint32x4_t; 4] {
     let (chunks, tail) = block.as_chunks::<16>();
     assert!(tail.is_empty());
-    
+
     core::array::from_fn(|i| {
         let c = unsafe { vld1q_u8(chunks[i].as_ptr()) };
         #[cfg(target_endian = "little")]
