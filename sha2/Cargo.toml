@@ -1,6 +1,6 @@
 [package]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 authors = ["RustCrypto Developers"]
 edition = "2024"
 rust-version = "1.88"
