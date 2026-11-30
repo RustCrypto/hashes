@@ -42,7 +42,7 @@ jobs:
           package: ${{ github.workflow }}
           targets: ${{ matrix.target }}
       - uses: RustCrypto/actions/cargo-hack-install@master
-      - run: cargo hack build --target ${{ matrix.target }} --each-feature --exclude-features default,simd,simd_asm,simd_opt
+      - run: cargo hack build --target ${{ matrix.target }} --each-feature --exclude-features default
 
   test:
     runs-on: ubuntu-latest
@@ -60,7 +60,7 @@ jobs:
           prepare: ${{ matrix.prepare }}
           package: ${{ github.workflow }}
       - uses: RustCrypto/actions/cargo-hack-install@master
-      - run: cargo hack test --feature-powerset --exclude-features simd,simd_asm,simd_opt
+      - run: cargo hack test --feature-powerset
 
   cross:
     runs-on: ubuntu-latest
