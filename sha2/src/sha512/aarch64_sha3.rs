@@ -172,11 +172,14 @@ fn rk(i: usize) -> uint64x2_t {
 #[inline]
 #[target_feature(enable = "neon")]
 fn load_block(block: &[u8; 128]) -> [uint64x2_t; 8] {
+    let (chunks, tail) = block.as_chunks::<16>();
+    assert!(tail.is_empty());
+
     core::array::from_fn(|i| {
-        let words: [u64; 2] = core::array::from_fn(|j| {
-            u64::from_be_bytes(core::array::from_fn(|k| block[16 * i + 8 * j + k]))
-        });
-        unsafe { vld1q_u64(words.as_ptr()) }
+        let c = unsafe { vld1q_u8(chunks[i].as_ptr()) };
+        #[cfg(target_endian = "little")]
+        let c = vrev64q_u8(c);
+        vreinterpretq_u64_u8(c)
     })
 }
 
