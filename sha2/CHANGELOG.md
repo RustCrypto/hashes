@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.11.3 (UNRELEASED)
 ### Fixed
-- Compilation error for explicitly selected `aarch64-sha2` backend [#958]
+- Compilation error for explicitly selected `aarch64-sha2` backend ([#958])
+- `sha512/riscv_zknh/unroll` backend for 32-bit RISC-V targets ([#960])
 
 [#958]: https://github.com/RustCrypto/hashes/pull/958
+[#960]: https://github.com/RustCrypto/hashes/pull/960
 
 ## 0.11.2 (2026-11-25)
 ### Fixed
