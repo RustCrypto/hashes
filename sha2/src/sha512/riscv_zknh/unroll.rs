@@ -189,7 +189,7 @@ fn add_rk<const R: usize>(mut w: u64) -> u64 {
             rk_ptr = in(reg) SHA512_RK.as_ptr(),
             rk_lo = out(reg) _,
             rk_hi = out(reg) _,
-            w_lo = out(reg) w_lo,
+            w_lo = inout(reg) w_lo,
             w_hi = inout(reg) w_hi,
             options(pure, readonly, nostack, preserves_flags),
         );
