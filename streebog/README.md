@@ -9,6 +9,11 @@
 
 Pure Rust implementation of the [Streebog] cryptographic hash function defined in GOST R 34.11-2012.
 
+## WARNING: Timing Variability
+
+This implementation uses table lookups, which may cause timing to vary depending on the input data.
+It may therefore be unsuitable for processing secret data, such as when used in HMAC.
+
 ## Examples
 
 ```rust
