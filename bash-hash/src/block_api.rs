@@ -81,8 +81,9 @@ impl<OS: OutputSize> FixedOutputCore for BashHashCore<OS> {
 
         // 5. Y ← S[...2ℓ)
         // TODO: use `as_chunks` after MSRV is bumped to 1.88+
-        for (src, dst) in self.state.iter().zip(out.chunks_exact_mut(8)) {
-            dst.copy_from_slice(&src.to_le_bytes());
+        for (src, dst) in self.state.iter().zip(out.chunks_mut(8)) {
+            let n = dst.len();
+            dst.copy_from_slice(&src.to_le_bytes()[..n]);
         }
     }
 }
