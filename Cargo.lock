@@ -25,7 +25,7 @@ checksum = "bfed5cd32720841afa8cd58c89a317e9efb0c8083e1b349dae4098f022620353"
 
 [[package]]
 name = "bash-hash"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bash-f",
  "digest",
