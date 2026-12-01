@@ -1,6 +1,6 @@
-use bash_hash::{BashHash256, BashHash384, BashHash512};
-use digest::Digest;
+use bash_hash::{BashHash, BashHash256, BashHash384, BashHash512};
 use digest::dev::fixed_reset_test;
+use digest::{Digest, consts};
 use hex_literal::hex;
 
 // Test vectors from STB 34.101.77-2020 (Appendix A, Table A.3)
@@ -46,3 +46,25 @@ test_bash_rand!(
 digest::hash_serialization_test!(bash256_serialization, BashHash256);
 digest::hash_serialization_test!(bash384_serialization, BashHash384);
 digest::hash_serialization_test!(bash512_serialization, BashHash512);
+
+#[test]
+fn bash_hash_small_sizes() {
+    let data = b"hello world";
+    assert_eq!(BashHash::<consts::U4>::digest(data), hex!("227ecff0"));
+    assert_eq!(
+        BashHash::<consts::U8>::digest(data),
+        hex!("630403a5b20b6ff3"),
+    );
+    assert_eq!(
+        BashHash::<consts::U12>::digest(data),
+        hex!("cd4ef716cfadbc01e91311bf"),
+    );
+    assert_eq!(
+        BashHash::<consts::U16>::digest(data),
+        hex!("38e027a61df909cfca638ca72e1d9f30"),
+    );
+    assert_eq!(
+        BashHash::<consts::U20>::digest(data),
+        hex!("9f5d4eb2d230684074ee9597ae98d1d7694b9452"),
+    );
+}
