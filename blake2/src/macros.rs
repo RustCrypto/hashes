@@ -460,7 +460,7 @@ macro_rules! blake2_mac_impl {
                     // `self.core` zeroized by its `Drop` impl
                     self.buffer.zeroize();
                     #[cfg(feature = "reset")]
-                    if let Some(mut key_block) = self.key_block {
+                    if let Some(key_block) = self.key_block.as_mut() {
                         key_block.zeroize();
                     }
                 }
