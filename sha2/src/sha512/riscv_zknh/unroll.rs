@@ -12,7 +12,7 @@ pub(crate) fn compress(state: &mut [u64; 8], blocks: &[[u8; 128]]) {
     }
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "zknh")]
 fn compress_block(state: &mut [u64; 8], block: &[u8; 128]) {
     let s = &mut state.clone();
