@@ -7,8 +7,8 @@ use test::Bencher;
 
 bench_update!(
     Gost94Test::default();
-    md2_10 10;
-    md2_100 100;
-    md2_1000 1000;
-    md2_10000 10000;
+    gost94_test_10 10;
+    gost94_test_100 100;
+    gost94_test_1000 1000;
+    gost94_test_10000 10000;
 );

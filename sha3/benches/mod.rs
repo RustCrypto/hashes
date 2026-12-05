@@ -16,7 +16,7 @@ bench_update!(
 bench_update!(
     Sha3_256::default();
     sha3_256_10 10;
-    sha3_265_100 100;
+    sha3_256_100 100;
     sha3_256_1000 1000;
     sha3_256_10000 10000;
 );
