@@ -80,6 +80,12 @@ pub type Blake2b256 = Blake2b<U32>;
 /// BLAKE2b-512 hasher state.
 pub type Blake2b512 = Blake2b<U64>;
 
+#[cfg(feature = "zeroize")]
+impl<OutSize> ZeroizeOnDrop for Blake2b<OutSize> where
+    OutSize: ArraySize + IsLessOrEqual<U64, Output = True>
+{
+}
+
 blake2_mac_impl!(Blake2bMac, Blake2bVarCore, U64, "Blake2b MAC function");
 
 /// BLAKE2b-512 MAC state.
@@ -125,6 +131,12 @@ where
 pub type Blake2s128 = Blake2s<U16>;
 /// BLAKE2s-256 hasher state.
 pub type Blake2s256 = Blake2s<U32>;
+
+#[cfg(feature = "zeroize")]
+impl<OutSize> ZeroizeOnDrop for Blake2s<OutSize> where
+    OutSize: ArraySize + IsLessOrEqual<U32, Output = True>
+{
+}
 
 blake2_mac_impl!(Blake2sMac, Blake2sVarCore, U32, "Blake2s MAC function");
 
