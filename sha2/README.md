@@ -77,7 +77,7 @@ SHA-512 only backends:
 By default the following backends are used:
 - `target_arch = "aarch64"`: use `aarch64-sha2` and `aarch64-sha3` when the required
   target features are detected at runtime; otherwise fall back to `soft`.
-- `any(target_arch = "x86", target_arch = "x86_64")`: use `x86-sha` and `x86-avx` when
+- `any(target_arch = "x86", target_arch = "x86_64")`: use `x86-sha` and `x86-avx2` when
   the required target features are detected at runtime; otherwise fall back to `soft`.
 - `target_arch = "loongarch64"`: use `loongarch64-asm`.
 - `all(target_arch = "wasm32", target_feature = "simd128")`: use `wasm32-simd128`.
@@ -94,7 +94,7 @@ They can be enabled using either a `RUSTFLAGS` environment variable
 (e.g. `RUSTFLAGS='--cfg sha2_backend="soft"'`), or by modifying your `.cargo/config.toml` file.
 
 Note that `sha2_backend` has a higher priority than `sha2_256_backend` and `sha2_512_backend`.
-In other words, using `--cfg sha2_backend="soft" --cfg sha2_256_backend="x86_sha"` will result
+In other words, using `--cfg sha2_backend="soft" --cfg sha2_256_backend="x86-sha"` will result
 in selection of the software backend for SHA-256.
 
 By default `soft` and `riscv-zknh` backends unroll round loops, which results in a better
