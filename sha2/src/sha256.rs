@@ -61,7 +61,9 @@ cfg_if::cfg_if! {
             if #[cfg(any(target_arch = "x86", target_arch = "x86_64"))] {
                 mod x86_sha;
                 cpufeatures::new!(shani_cpuid, "sha", "sse4.1");
-            } else if #[cfg(target_arch = "aarch64")] {
+            } else if #[cfg(all(target_arch = "aarch64", not(miri)))] {
+                // note: Miri does not support the sha2 intrinsics, but on macOS targets
+                // the target feature gets enabled at compile time
                 mod aarch64_sha2;
                 cpufeatures::new!(sha2_hwcap, "sha2");
             }
@@ -74,7 +76,7 @@ cfg_if::cfg_if! {
                         // SAFETY: we checked that required target features are available
                         return unsafe { x86_sha::compress(state, blocks) };
                     }
-                } else if #[cfg(target_arch = "aarch64")] {
+                } else if #[cfg(all(target_arch = "aarch64", not(miri)))] {
                     if sha2_hwcap::get() {
                         // SAFETY: we checked that `sha2` target feature is available
                         return unsafe { aarch64_sha2::compress(state, blocks) };

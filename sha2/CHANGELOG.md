@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.11.4 (UNRELEASED)
+### Changed
+- Do not use `aarch64_sha2` and `aarch64_sha3` backends on Miri ([#973])
+
+[#973]: https://github.com/RustCrypto/hashes/pull/973
+
 ## 0.11.3 (2026-11-30)
 ### Fixed
 - `sha256/aarch64_sha2` and `sha512/aarch64_sha3` backends for big-endian targets ([#957])
