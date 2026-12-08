@@ -30,7 +30,7 @@ but it renames the library to `md5`.
 In other words, if you use this crate, your Cargo.toml should look like this:
 ```toml
 [dependencies]
-md_5 = "0.11"
+md-5 = "0.11"
 ```
 However, in your Rust code you should import and use `md5` (not `md_5`).
 
