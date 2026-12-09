@@ -220,5 +220,5 @@ jobs:
       - uses: jcbhmr/setup-wasmtime@v2
       - run: cargo hack test --feature-powerset --target wasm32-wasip1
         env:
-          RUSTFLAGS: ${{ matrix.flags }}
+          RUSTFLAGS: -Dwarnings ${{ matrix.flags }}
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
