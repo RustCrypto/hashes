@@ -54,5 +54,5 @@ dual licensed as above, without any additional terms or conditions.
 
 [//]: # (general links)
 
-[Ascon-Hash256]: https://doi.org/10.6028/NIST.SP.800-232.ipd
+[Ascon-Hash256]: https://doi.org/10.6028/NIST.SP.800-232
 [`digest`]: https://docs.rs/digest
