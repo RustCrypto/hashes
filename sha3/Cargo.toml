@@ -7,7 +7,7 @@ rust-version = "1.85"
 documentation = "https://docs.rs/sha3"
 repository = "https://github.com/RustCrypto/hashes"
 license = "MIT OR Apache-2.0"
-keywords = ["keccak", "hash", "xof", "digest"]
+keywords = ["keccak", "hash", "sha3", "digest"]
 categories = ["cryptography", "no-std"]
 description = "Implementation of the SHA-3 family of cryptographic hash algorithms"
 
