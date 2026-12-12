@@ -298,8 +298,8 @@ macro_rules! blake2_mac_impl {
             /// # Errors
             ///
             /// If key is `Some`, then its length should not be zero or bigger
-            /// than the block size. The salt and persona length should not be
-            /// bigger than quarter of block size. If any of those conditions is
+            /// than the key size. The salt and persona length should not be
+            /// bigger than quarter of key size. If any of those conditions is
             /// false the method will return an error.
             #[inline]
             pub fn new_with_salt_and_personal(
@@ -308,9 +308,9 @@ macro_rules! blake2_mac_impl {
                 persona: &[u8],
             ) -> Result<Self, InvalidLength> {
                 let kl = key.map_or(0, |k| k.len());
-                let bs = <$hash as BlockSizeUser>::BlockSize::USIZE;
-                let qbs = bs / 4;
-                if key.is_some() && kl == 0 || kl > bs || salt.len() > qbs || persona.len() > qbs {
+                let ks = <Self as KeySizeUser>::KeySize::USIZE;
+                let qks = ks / 4;
+                if key.is_some() && kl == 0 || kl > ks || salt.len() > qks || persona.len() > qks {
                     return Err(InvalidLength);
                 }
                 let buffer = if let Some(k) = key {
