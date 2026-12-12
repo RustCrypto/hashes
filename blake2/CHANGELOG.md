@@ -133,7 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#152]: https://github.com/RustCrypto/hashes/pull/152
 [#151]: https://github.com/RustCrypto/hashes/pull/151
 [#148]: https://github.com/RustCrypto/hashes/pull/148
-[#119]: https://github.com/RustCrypto/hashes/pull/133
+[#119]: https://github.com/RustCrypto/hashes/pull/119
 [#78]: https://github.com/RustCrypto/hashes/pull/78
 
 ## 0.8.1 (2019-08-25)
