@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.2.1 (UNRELEASED)
 ### Added
-- Cover reset behavior in known-answer tests
+- Cover reset behavior in known-answer tests ([#984])
 
 ### Fixed
-- `AlgorithmName` implementations
+- `AlgorithmName` implementations ([#930])
+
+[#930]: https://github.com/RustCrypto/hashes/pull/930
+[#984]: https://github.com/RustCrypto/hashes/pull/984
 
 ## 0.2.0 (2026-04-10)
 ### Added
