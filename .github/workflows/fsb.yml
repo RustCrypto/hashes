@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/fsb.yml"
       - "fsb/**"
+      - "whirlpool/**"
       - "Cargo.*"
   push:
     branches: master
