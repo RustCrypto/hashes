@@ -1,12 +1,12 @@
-use skein::digest::{dev::fixed_test, hash_serialization_test, new_test};
+use skein::digest::{dev::fixed_reset_test, hash_serialization_test, new_test};
 
-new_test!(skein256_256_kat, skein::Skein256_256, fixed_test);
-new_test!(skein256_512_kat, skein::Skein256_512, fixed_test);
-new_test!(skein512_256_kat, skein::Skein512_256, fixed_test);
-new_test!(skein512_512_kat, skein::Skein512_512, fixed_test);
-new_test!(skein1024_256_kat, skein::Skein1024_256, fixed_test);
-new_test!(skein1024_512_kat, skein::Skein1024_512, fixed_test);
-new_test!(skein1024_1024_kat, skein::Skein1024_1024, fixed_test);
+new_test!(skein256_256_kat, skein::Skein256_256, fixed_reset_test);
+new_test!(skein256_512_kat, skein::Skein256_512, fixed_reset_test);
+new_test!(skein512_256_kat, skein::Skein512_256, fixed_reset_test);
+new_test!(skein512_512_kat, skein::Skein512_512, fixed_reset_test);
+new_test!(skein1024_256_kat, skein::Skein1024_256, fixed_reset_test);
+new_test!(skein1024_512_kat, skein::Skein1024_512, fixed_reset_test);
+new_test!(skein1024_1024_kat, skein::Skein1024_1024, fixed_reset_test);
 
 hash_serialization_test!(skein256_serialization, skein::Skein256_256);
 hash_serialization_test!(skein512_serialization, skein::Skein512_512);
