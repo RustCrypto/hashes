@@ -5,7 +5,8 @@ pub trait Sealed {}
 
 /// Trait implemented for output sizes supported by `bash-hash`.
 ///
-/// Supported output sizes form the following list: U4, U8, ..., U60, U64.
+/// Supported output sizes range from 4 to 64 bytes in 4-byte increments,
+/// represented by `U4`, `U8`, ..., `U60`, and `U64`.
 pub trait OutputSize: ArraySize + Sealed {
     /// Block size in bytes computed as `192 - 2 * OutputSize`.
     type BlockSize: BlockSizes;
