@@ -3,7 +3,7 @@ name = "md-5"
 version = "0.11.0"
 authors = ["RustCrypto Developers"]
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.95"
 documentation = "https://docs.rs/md-5"
 repository = "https://github.com/RustCrypto/hashes"
 license = "MIT OR Apache-2.0"
@@ -16,7 +16,6 @@ name = "md5"
 
 [dependencies]
 digest = "0.11"
-cfg-if = "1"
 
 [dev-dependencies]
 digest = { version = "0.11", features = ["dev"] }

@@ -1,11 +1,13 @@
-cfg_if::cfg_if! {
-    if #[cfg(md5_backend = "soft")] {
+cfg_select! {
+    md5_backend = "soft" => {
         mod soft;
         use soft::compress as compress_inner;
-    } else if #[cfg(target_arch = "loongarch64")] {
+    }
+    target_arch = "loongarch64" => {
         mod loongarch64_asm;
         use loongarch64_asm::compress as compress_inner;
-    } else {
+    }
+    _ => {
         mod soft;
         use soft::compress as compress_inner;
     }
