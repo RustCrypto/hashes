@@ -51,10 +51,9 @@ fn compress_block(state: &mut [u32; 4], input: &[u8; 64]) {
     let mut c = state[2];
     let mut d = state[3];
 
-    let mut data = [0u32; 16];
-    for (o, chunk) in data.iter_mut().zip(input.chunks_exact(4)) {
-        *o = u32::from_le_bytes(chunk.try_into().unwrap());
-    }
+    let (chunks, tail) = input.as_chunks();
+    assert!(tail.is_empty());
+    let data: [u32; 16] = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
     // round 1
     a = op_f(a, b, c, d, data[0], RC[0], 7);
