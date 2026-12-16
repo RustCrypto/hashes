@@ -21,7 +21,10 @@ mod variants;
 pub use variants::OutputSize;
 
 digest::buffer_fixed!(
-    /// `bash-hash` hasher state generic over output size.
+    /// `bash-hash` hasher state generic over output size in bytes.
+    ///
+    /// See [`OutputSize`] for the supported sizes. Alias names use bits, so
+    /// [`BashHash256`] is `BashHash<U32>` and produces 32 bytes.
     pub struct BashHash<OS: OutputSize>(block_api::BashHashCore<OS>);
     // note: `SerializableState` is implemented in the `serialize` module
     // to work around issues with complex trait bounds
