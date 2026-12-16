@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgrade to Rust 2018 edition ([#135])
 
 [#168]: https://github.com/RustCrypto/hashes/pull/168
-[#164]: https://github.com/RustCrypto/hashes/pull/151
+[#164]: https://github.com/RustCrypto/hashes/pull/164
 [#155]: https://github.com/RustCrypto/hashes/pull/155
 [#153]: https://github.com/RustCrypto/hashes/pull/153
 [#148]: https://github.com/RustCrypto/hashes/pull/148
