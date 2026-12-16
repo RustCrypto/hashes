@@ -1,8 +1,9 @@
-cfg_if::cfg_if! {
-    if #[cfg(sha1_backend = "soft")] {
+cfg_select! {
+    sha1_backend = "soft" => {
         mod soft;
         pub(crate) use soft::compress;
-    } else if #[cfg(sha1_backend = "aarch64-sha2")] {
+    }
+    sha1_backend = "aarch64-sha2" => {
         mod aarch64_sha2;
 
         #[cfg(not(target_feature = "sha2"))]
@@ -12,7 +13,8 @@ cfg_if::cfg_if! {
             // SAFETY: we checked above that the required target features are enabled
             unsafe { aarch64_sha2::compress(state, blocks) }
         }
-    } else if #[cfg(sha1_backend = "x86-sha")] {
+    }
+    sha1_backend = "x86-sha" => {
         mod x86_sha;
 
         #[cfg(not(all(
@@ -27,35 +29,41 @@ cfg_if::cfg_if! {
             // SAFETY: we checked above that the required target features are enabled
             unsafe { x86_sha::compress(state, blocks) }
         }
-    } else if #[cfg(target_arch = "loongarch64")] {
+    }
+    target_arch = "loongarch64" => {
         mod loongarch64_asm;
         pub(crate) use loongarch64_asm::compress;
-    } else {
+    }
+    _ => {
         mod soft;
 
-        cfg_if::cfg_if! {
-            if #[cfg(any(target_arch = "x86", target_arch = "x86_64"))] {
+        cfg_select! {
+            any(target_arch = "x86", target_arch = "x86_64") => {
                 mod x86_sha;
                 cpufeatures::new!(shani_cpuid, "sha", "sse2", "ssse3", "sse4.1");
-            } else if #[cfg(target_arch = "aarch64")] {
+            }
+            target_arch = "aarch64" => {
                 mod aarch64_sha2;
                 cpufeatures::new!(sha2_hwcap, "sha2");
             }
+            _ => {}
         }
 
         pub(crate) fn compress(state: &mut [u32; 5], blocks: &[[u8; 64]]) {
-            cfg_if::cfg_if! {
-                if #[cfg(any(target_arch = "x86", target_arch = "x86_64"))] {
+            cfg_select! {
+                any(target_arch = "x86", target_arch = "x86_64") => {
                     if shani_cpuid::get() {
                         // SAFETY: we checked that required target features are available
                         return unsafe { x86_sha::compress(state, blocks) };
                     }
-                } else if #[cfg(target_arch = "aarch64")] {
+                }
+                target_arch = "aarch64" => {
                     if sha2_hwcap::get() {
                         // SAFETY: we checked that `sha2` target feature is available
                         return unsafe { aarch64_sha2::compress(state, blocks) };
                     }
                 }
+                _ => {}
             }
 
             soft::compress(state, blocks);

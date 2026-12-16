@@ -3,7 +3,7 @@ name = "sha1"
 version = "0.11.0"
 authors = ["RustCrypto Developers"]
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.95"
 documentation = "https://docs.rs/sha1"
 repository = "https://github.com/RustCrypto/hashes"
 license = "MIT OR Apache-2.0"
@@ -13,7 +13,6 @@ description = "SHA-1 hash function"
 
 [dependencies]
 digest = "0.11"
-cfg-if = "1.0"
 
 [target.'cfg(any(target_arch = "aarch64", target_arch = "x86", target_arch = "x86_64"))'.dependencies]
 cpufeatures = "0.3"
