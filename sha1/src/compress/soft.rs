@@ -243,10 +243,9 @@ fn digest_block(state: &mut [u32; 5], block: [u32; 16]) {
 }
 
 fn read_block(block: &[u8; 64]) -> [u32; 16] {
-    core::array::from_fn(|i| {
-        let chunk = &block[4 * i..][..4];
-        u32::from_be_bytes(chunk.try_into().unwrap())
-    })
+    let (chunks, tail) = block.as_chunks();
+    assert!(tail.is_empty());
+    core::array::from_fn(|i| u32::from_be_bytes(chunks[i]))
 }
 
 pub(crate) fn compress(state: &mut [u32; 5], blocks: &[[u8; 64]]) {
