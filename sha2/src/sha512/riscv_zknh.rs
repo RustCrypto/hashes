@@ -1,20 +1,22 @@
 #[cfg(not(any(target_arch = "riscv32", target_arch = "riscv64")))]
 compile_error!("riscv-zknh backend can be used only on riscv32 and riscv64 target arches");
 
-cfg_if::cfg_if! {
-    if #[cfg(sha2_backend_riscv_zknh = "compact")] {
+cfg_select! {
+    sha2_backend_riscv_zknh = "compact" => {
         mod compact;
         pub(super) use compact::compress;
-    } else {
+    }
+    _ => {
         mod unroll;
         pub(super) use unroll::compress;
     }
 }
 
-cfg_if::cfg_if! {
-    if #[cfg(target_arch = "riscv64")] {
+cfg_select! {
+    target_arch = "riscv64" => {
         use core::arch::riscv64::{sha512sig0, sha512sig1, sha512sum0, sha512sum1};
-    } else {
+    }
+    _ => {
         use core::arch::riscv32::{
             sha512sig0h, sha512sig0l, sha512sig1h, sha512sig1l, sha512sum0r, sha512sum1r,
         };

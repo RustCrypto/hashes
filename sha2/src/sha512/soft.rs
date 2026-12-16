@@ -1,8 +1,9 @@
-cfg_if::cfg_if! {
-    if #[cfg(sha2_backend_soft = "compact")] {
+cfg_select! {
+    sha2_backend_soft = "compact" => {
         mod compact;
         pub(super) use compact::compress;
-    } else {
+    }
+    _ => {
         mod unroll;
         pub(super) use unroll::compress;
     }

@@ -3,7 +3,7 @@ name = "sha2"
 version = "0.11.3"
 authors = ["RustCrypto Developers"]
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.95"
 documentation = "https://docs.rs/sha2"
 repository = "https://github.com/RustCrypto/hashes"
 license = "MIT OR Apache-2.0"
@@ -16,7 +16,6 @@ including SHA-224, SHA-256, SHA-384, and SHA-512.
 
 [dependencies]
 digest = "0.11"
-cfg-if = "1"
 
 [target.'cfg(any(target_arch = "aarch64", target_arch = "x86_64", target_arch = "x86"))'.dependencies]
 cpufeatures = "0.3"
