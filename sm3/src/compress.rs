@@ -237,10 +237,9 @@ fn compress_u32(state: &mut [u32; 8], block: &[u32; 16]) {
 
 pub(crate) fn compress(state: &mut [u32; 8], blocks: &[[u8; 64]]) {
     for block in blocks {
-        let mut w = [0u32; 16];
-        for (o, chunk) in w.iter_mut().zip(block.chunks_exact(4)) {
-            *o = u32::from_be_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = block.as_chunks();
+        assert!(tail.is_empty());
+        let w = core::array::from_fn(|i| u32::from_be_bytes(chunks[i]));
         compress_u32(state, &w);
     }
 }
