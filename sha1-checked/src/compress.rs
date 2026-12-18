@@ -670,14 +670,12 @@ pub(crate) fn compress(
     ctx: &mut DetectionState,
     blocks: &[[u8; BLOCK_SIZE]],
 ) {
-    let mut block_u32 = [0u32; BLOCK_SIZE / 4];
-
     for block in blocks.iter() {
         ctx.ihv1.copy_from_slice(&*state);
 
-        for (o, chunk) in block_u32.iter_mut().zip(block.chunks_exact(4)) {
-            *o = u32::from_be_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = block.as_chunks();
+        assert!(tail.is_empty());
+        let block_u32 = core::array::from_fn(|i| u32::from_be_bytes(chunks[i]));
 
         let DetectionState {
             m1,
@@ -698,9 +696,7 @@ pub(crate) fn compress(
             let mut ihvtmp = [0u32; 5];
             for dv_type in &crate::ubc_check::SHA1_DVS {
                 if ubc_mask & (1 << dv_type.maskb) != 0 {
-                    for ((m2, m1), dm) in
-                        ctx.m2.iter_mut().zip(ctx.m1.iter()).zip(dv_type.dm.iter())
-                    {
+                    for ((m2, m1), dm) in ctx.m2.iter_mut().zip(ctx.m1).zip(dv_type.dm) {
                         *m2 = m1 ^ dm;
                     }
                     let DetectionState {
