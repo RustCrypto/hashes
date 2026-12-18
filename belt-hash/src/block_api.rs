@@ -135,12 +135,13 @@ impl SerializableState for BeltHashCore {
     fn deserialize(
         serialized_state: &SerializedState<Self>,
     ) -> Result<Self, DeserializeStateError> {
-        let (r_src, tail) = serialized_state.split_at(16);
-        let (s_src, h_src) = tail.split_at(16);
+        let (remainder, h_src) = serialized_state.split_at(32);
+        let (chunks, tail) = remainder.as_chunks();
+        assert!(tail.is_empty());
 
         Ok(Self {
-            r: u128::from_le_bytes(r_src.try_into().unwrap()),
-            s: read_u32s(s_src),
+            r: u128::from_le_bytes(chunks[0]),
+            s: read_u32s(&chunks[1]),
             h: read_u32s(h_src),
         })
     }
@@ -179,18 +180,18 @@ fn concat(a: [u32; 4], b: [u32; 4]) -> [u32; 8] {
 fn read_u32s<const N: usize>(src: &[u8]) -> [u32; N] {
     assert_eq!(src.len(), 4 * N);
 
-    let mut dst = [0u32; N];
-    for (dst, src) in dst.iter_mut().zip(src.chunks_exact(4)) {
-        *dst = u32::from_le_bytes(src.try_into().unwrap());
-    }
-    dst
+    let (chunks, tail) = src.as_chunks();
+    assert!(tail.is_empty());
+    core::array::from_fn(|i| u32::from_le_bytes(chunks[i]))
 }
 
 #[inline(always)]
 fn write_u32s(src: &[u32], dst: &mut [u8]) {
     assert_eq!(4 * src.len(), dst.len());
-    for (src, dst) in src.iter().zip(dst.chunks_exact_mut(4)) {
-        dst.copy_from_slice(&src.to_le_bytes());
+    let (chunks, tail) = dst.as_chunks_mut();
+    assert!(tail.is_empty());
+    for (src, dst) in src.iter().zip(chunks) {
+        *dst = src.to_le_bytes();
     }
 }
 
