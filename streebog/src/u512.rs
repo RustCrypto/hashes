@@ -13,18 +13,19 @@ impl U512 {
     #[inline(always)]
     pub(crate) fn to_bytes(self) -> [u8; 64] {
         let mut t = [0; 64];
-        for (chunk, v) in t.chunks_exact_mut(8).zip(self.0.iter()) {
-            chunk.copy_from_slice(&v.to_le_bytes());
+        let (chunks, tail) = t.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (chunk, v) in chunks.iter_mut().zip(self.0) {
+            *chunk = v.to_le_bytes();
         }
         t
     }
 
     #[inline(always)]
     pub(crate) fn from_bytes(b: &[u8; 64]) -> Self {
-        let mut t = [0u64; 8];
-        for (v, chunk) in t.iter_mut().zip(b.chunks_exact(8)) {
-            *v = u64::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = b.as_chunks();
+        assert!(tail.is_empty());
+        let t = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
         Self(t)
     }
 }
