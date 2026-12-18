@@ -1,19 +1,13 @@
 use crate::consts::*;
 
 fn compress_block(state: &mut [u64; 8], b: &[u8; 64]) {
-    let mut k = [0u64; 8];
-    let mut block = [0u64; 8];
-    let mut s = [0u64; 8];
     let mut l = [0u64; 8];
 
-    for (o, chunk) in block.iter_mut().zip(b.chunks_exact(8)) {
-        *o = u64::from_le_bytes(chunk.try_into().unwrap());
-    }
-    k.copy_from_slice(state);
-
-    for i in 0..8 {
-        s[i] = block[i] ^ k[i];
-    }
+    let (chunks, tail) = b.as_chunks();
+    assert!(tail.is_empty());
+    let block: [u64; 8] = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
+    let mut k = *state;
+    let mut s = core::array::from_fn(|i| block[i] ^ k[i]);
 
     #[allow(clippy::needless_range_loop)]
     for r in 0..R {

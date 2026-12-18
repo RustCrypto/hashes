@@ -139,11 +139,9 @@ macro_rules! blake2_impl {
                     unshuffle(v);
                 }
 
-                let mut m: [$word; 16] = Default::default();
-                let n = core::mem::size_of::<$word>();
-                for (v, chunk) in m.iter_mut().zip(block.chunks_exact(n)) {
-                    *v = $word::from_ne_bytes(chunk.try_into().unwrap());
-                }
+                let (chunks, tail) = block.as_chunks();
+                assert!(tail.is_empty());
+                let m = core::array::from_fn(|i| $word::from_ne_bytes(chunks[i]));
                 let h = &mut self.h;
 
                 let t0 = self.t as $word;

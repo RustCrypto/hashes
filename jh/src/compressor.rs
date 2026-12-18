@@ -114,7 +114,9 @@ fn f8_impl<M: Machine>(mach: M, state: &mut [vec128_storage; 8], data: *const u8
         y.2 ^= ptr::read_unaligned(data.offset(2));
         y.3 ^= ptr::read_unaligned(data.offset(3));
     }
-    for rc in crate::consts::E8_BITSLICE_ROUNDCONSTANT.chunks_exact(7) {
+    let (chunks, tail) = crate::consts::E8_BITSLICE_ROUNDCONSTANT.as_chunks::<7>();
+    assert!(tail.is_empty());
+    for rc in chunks {
         unroll7!(j, {
             y = ss(y, unsafe { X2Bytes::<M> { bytes: rc[j] }.x2 });
             y = l(y);

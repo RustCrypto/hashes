@@ -113,10 +113,9 @@ macro_rules! process_block(
 );
 
 pub(super) fn compress(h: &mut [u32; DIGEST_BUF_LEN], data: &[u8; 64]) {
-    let mut w = [0u32; WORK_BUF_LEN];
-    for (o, chunk) in w.iter_mut().zip(data.chunks_exact(4)) {
-        *o = u32::from_le_bytes(chunk.try_into().unwrap());
-    }
+    let (chunks, tail) = data.as_chunks();
+    assert!(tail.is_empty());
+    let w: [u32; WORK_BUF_LEN] = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
     process_block!(h, w[..],
     // Round 1
         round1: h_ordering 0, 1, 2, 3, 4; data_index  0; roll_shift 11

@@ -91,13 +91,13 @@ impl Sha1 {
         let mut out = Output::<Self>::default();
         self.finalize_inner(&mut out);
 
-        if let Some(ref ctx) = self.detection {
-            if ctx.found_collision {
-                if ctx.safe_hash {
-                    return CollisionResult::Mitigated(out);
-                }
-                return CollisionResult::Collision(out);
+        if let Some(ref ctx) = self.detection
+            && ctx.found_collision
+        {
+            if ctx.safe_hash {
+                return CollisionResult::Mitigated(out);
             }
+            return CollisionResult::Collision(out);
         }
         CollisionResult::Ok(out)
     }
@@ -117,8 +117,10 @@ impl Sha1 {
             });
         }
 
-        for (chunk, v) in out.chunks_exact_mut(4).zip(h.iter()) {
-            chunk.copy_from_slice(&v.to_be_bytes());
+        let (chunks, tail) = out.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (chunk, v) in chunks.iter_mut().zip(h) {
+            *chunk = v.to_be_bytes();
         }
     }
 }

@@ -34,10 +34,10 @@ impl<OS: OutputSize> BashHashCore<OS> {
     /// Compress one data block
     fn compress_block(&mut self, block: &Block<Self>) {
         // 4.1: S[...1536 - 4ℓ) ← Xi
-        // TODO: use `as_chunks` after MSRV is bumped to 1.88+
-        for (dst, chunk) in self.state.iter_mut().zip(block.chunks_exact(8)) {
-            // `chunk` is guaranteed to be 8 bytes long due to `r_bytes` being a multiple of 8
-            *dst = u64::from_le_bytes(chunk.try_into().unwrap());
+        let (chunks, tail) = block.as_chunks();
+        assert!(tail.is_empty());
+        for (dst, chunk) in self.state.iter_mut().zip(chunks) {
+            *dst = u64::from_le_bytes(*chunk);
         }
 
         // 4.2: S ← bash-f(S)
@@ -142,9 +142,10 @@ impl<OS: OutputSize> SerializableState for BashHashCore<OS> {
 
     fn serialize(&self) -> SerializedState<Self> {
         let mut res = SerializedState::<Self>::default();
-        // TODO: use `as_chunks` after MSRV is bumped to 1.88+
-        for (src, dst) in self.state.iter().zip(res.chunks_exact_mut(8)) {
-            dst.copy_from_slice(&src.to_le_bytes());
+        let (chunks, tail) = res.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (src, dst) in self.state.iter().zip(chunks) {
+            *dst = src.to_le_bytes();
         }
         res
     }
@@ -152,11 +153,9 @@ impl<OS: OutputSize> SerializableState for BashHashCore<OS> {
     fn deserialize(
         serialized_state: &SerializedState<Self>,
     ) -> Result<Self, DeserializeStateError> {
-        let mut state = [0u64; STATE_WORDS];
-        // TODO: use `as_chunks` after MSRV is bumped to 1.88+
-        for (src, dst) in serialized_state.chunks_exact(8).zip(state.iter_mut()) {
-            *dst = u64::from_le_bytes(src.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_state.as_chunks();
+        assert!(tail.is_empty());
+        let state = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
         Ok(Self {
             state,
             _pd: PhantomData,

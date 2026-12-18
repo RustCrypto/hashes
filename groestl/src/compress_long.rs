@@ -66,14 +66,10 @@ fn rndp(mut x: [u64; COLS], r: u64) -> [u64; COLS] {
 }
 
 pub(crate) fn compress(h: &mut [u64; COLS], block: &[u8; 128]) {
-    let mut q = [0u64; COLS];
-    for (chunk, v) in block.chunks_exact(8).zip(q.iter_mut()) {
-        *v = u64::from_be_bytes(chunk.try_into().unwrap());
-    }
-    let mut p = [0u64; COLS];
-    for i in 0..COLS {
-        p[i] = h[i] ^ q[i];
-    }
+    let (chunks, tail) = block.as_chunks();
+    assert!(tail.is_empty());
+    let mut q = core::array::from_fn(|i| u64::from_be_bytes(chunks[i]));
+    let mut p = core::array::from_fn(|i| h[i] ^ q[i]);
     for i in 0..ROUNDS {
         q = rndq(q, i);
     }
