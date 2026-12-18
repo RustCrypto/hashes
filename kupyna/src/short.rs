@@ -1,5 +1,5 @@
 use crate::table::TABLE;
-use crate::utils::{read_u64s_be, xor};
+use crate::utils::{read_u64_be, xor};
 
 pub(crate) const COLS: usize = 8;
 const ROUNDS: usize = 10;
@@ -25,7 +25,7 @@ const fn compute_src_cols() -> [[usize; 8]; COLS] {
 const SRC_COLS: [[usize; 8]; COLS] = compute_src_cols();
 
 pub(crate) fn compress(prev_vector: &mut [u64; COLS], message_block: &[u8; 64]) {
-    let message_u64 = read_u64s_be::<64, COLS>(message_block);
+    let message_u64 = read_u64_be::<64, COLS>(message_block);
     let m_xor_p = xor(*prev_vector, message_u64);
     let t_xor_mp = t_xor_l(m_xor_p);
     let t_plus_m = t_plus_l(message_u64);
