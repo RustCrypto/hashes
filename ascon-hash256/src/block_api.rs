@@ -65,12 +65,12 @@ impl FixedOutputCore for AsconHash256Core {
 
         ascon::permute12(&mut self.state);
 
-        let mut chunks = out.chunks_exact_mut(size_of::<u64>());
-        for chunk in &mut chunks {
-            chunk.copy_from_slice(&self.state[0].to_le_bytes());
+        let (chunks, tail) = out.as_chunks_mut();
+        assert!(tail.is_empty());
+        for chunk in chunks {
+            *chunk = self.state[0].to_le_bytes();
             ascon::permute12(&mut self.state);
         }
-        assert!(chunks.into_remainder().is_empty());
     }
 }
 
@@ -94,11 +94,11 @@ impl SerializableState for AsconHash256Core {
     #[inline]
     fn serialize(&self) -> SerializedState<Self> {
         let mut res = SerializedState::<Self>::default();
-        let mut chunks = res.chunks_exact_mut(size_of::<u64>());
-        for (src, dst) in self.state.iter().zip(&mut chunks) {
-            dst.copy_from_slice(&src.to_le_bytes());
+        let (chunks, tail) = res.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (src, dst) in self.state.iter().zip(chunks) {
+            *dst = src.to_le_bytes();
         }
-        assert!(chunks.into_remainder().is_empty());
         res
     }
 
@@ -106,11 +106,9 @@ impl SerializableState for AsconHash256Core {
     fn deserialize(
         serialized_state: &SerializedState<Self>,
     ) -> Result<Self, DeserializeStateError> {
-        let state = core::array::from_fn(|i| {
-            let n = size_of::<u64>();
-            let chunk = &serialized_state[n * i..][..n];
-            u64::from_le_bytes(chunk.try_into().expect("chunk has correct length"))
-        });
+        let (chunks, tail) = serialized_state.as_chunks();
+        assert!(tail.is_empty());
+        let state = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
         Ok(Self { state })
     }
 }
