@@ -76,8 +76,10 @@ macro_rules! impl_variant {
                 });
                 let res = $compress::p(&self.state);
                 let n = $compress::COLS / 2;
-                for (chunk, v) in out.chunks_exact_mut(8).zip(res[n..].iter()) {
-                    chunk.copy_from_slice(&v.to_be_bytes());
+                let (chunks, tail) = out.as_chunks_mut();
+                assert!(tail.is_empty());
+                for (chunk, v) in chunks.iter_mut().zip(&res[n..]) {
+                    *chunk = v.to_be_bytes();
                 }
             }
         }
@@ -115,8 +117,10 @@ macro_rules! impl_variant {
             fn serialize(&self) -> SerializedState<Self> {
                 let mut serialized_state = SerializedState::<Self>::default();
 
-                for (val, chunk) in self.state.iter().zip(serialized_state.chunks_exact_mut(8)) {
-                    chunk.copy_from_slice(&val.to_le_bytes());
+                let (chunks, tail) = serialized_state.as_chunks_mut();
+                assert!(tail.is_empty());
+                for (val, chunk) in self.state.iter().zip(chunks) {
+                    *chunk = val.to_le_bytes();
                 }
 
                 let bs = Self::block_size();
@@ -130,10 +134,9 @@ macro_rules! impl_variant {
                 let (serialized_state, serialized_block_len) =
                     serialized_state.split::<$block_size>();
 
-                let mut state = [0; $compress::COLS];
-                for (val, chunk) in state.iter_mut().zip(serialized_state.chunks_exact(8)) {
-                    *val = u64::from_le_bytes(chunk.try_into().unwrap());
-                }
+                let (chunks, tail) = serialized_state.as_chunks();
+                assert!(tail.is_empty());
+                let state = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
 
                 let blocks_len = u64::from_le_bytes(*serialized_block_len.as_ref());
 
