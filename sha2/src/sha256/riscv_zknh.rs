@@ -6,11 +6,12 @@ use core::arch::riscv32::{sha256sig0, sha256sig1, sha256sum0, sha256sum1};
 #[cfg(target_arch = "riscv64")]
 use core::arch::riscv64::{sha256sig0, sha256sig1, sha256sum0, sha256sum1};
 
-cfg_if::cfg_if! {
-    if #[cfg(sha2_backend_riscv_zknh = "compact")] {
+cfg_select! {
+    sha2_backend_riscv_zknh = "compact" => {
         mod compact;
         pub(super) use compact::compress;
-    } else {
+    }
+    _ => {
         mod unroll;
         pub(super) use unroll::compress;
     }

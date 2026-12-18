@@ -55,7 +55,7 @@ impl FixedOutputCore for Md5Core {
             .wrapping_mul(8);
         let mut s = self.state;
         buffer.len64_padding_le(bit_len, |b| compress(&mut s, &[b.0]));
-        for (chunk, v) in out.chunks_exact_mut(4).zip(s.iter()) {
+        for (chunk, v) in out.as_chunks_mut::<4>().0.iter_mut().zip(s.iter()) {
             chunk.copy_from_slice(&v.to_le_bytes());
         }
     }
@@ -110,7 +110,11 @@ impl SerializableState for Md5Core {
     fn serialize(&self) -> SerializedState<Self> {
         let mut serialized_state = SerializedState::<Self>::default();
 
-        for (val, chunk) in self.state.iter().zip(serialized_state.chunks_exact_mut(4)) {
+        for (val, chunk) in self
+            .state
+            .iter()
+            .zip(serialized_state.as_chunks_mut::<4>().0.iter_mut())
+        {
             chunk.copy_from_slice(&val.to_le_bytes());
         }
 
@@ -124,8 +128,11 @@ impl SerializableState for Md5Core {
         let (serialized_state, serialized_block_len) = serialized_state.split::<U16>();
 
         let mut state = [0; STATE_LEN];
-        for (val, chunk) in state.iter_mut().zip(serialized_state.chunks_exact(4)) {
-            *val = u32::from_le_bytes(chunk.try_into().unwrap());
+        for (val, chunk) in state
+            .iter_mut()
+            .zip(serialized_state.as_chunks::<4>().0.iter())
+        {
+            *val = u32::from_le_bytes(*chunk);
         }
 
         let block_len = u64::from_le_bytes(*serialized_block_len.as_ref());
