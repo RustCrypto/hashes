@@ -8,8 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 0.11.1 (UNRELEASED)
 ### Fixed
 - Zeroization with enabled `reset` crate feature ([#966])
+- `Blake2b` and `Blake2s` now implement `ZeroizeOnDrop` ([#970])
 
 [#966]: https://github.com/RustCrypto/hashes/pull/966
+[#970]: https://github.com/RustCrypto/hashes/pull/970
 
 ## 0.11.0 (2026-08-26)
 ### Added
