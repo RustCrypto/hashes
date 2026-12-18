@@ -51,10 +51,9 @@ macro_rules! define_hasher {
                 self.t[0] += byte_count_add as u64;
                 let cipher = $threefish::new_with_tweak_u64(&self.x.into(), &self.t);
 
-                let mut x = [0u64; STATE_WORDS];
-                for (src, dst) in block.chunks_exact(8).zip(x.iter_mut()) {
-                    *dst = u64::from_le_bytes(src.try_into().unwrap());
-                }
+                let (chunks, tail) = block.as_chunks();
+                assert!(tail.is_empty());
+                let mut x = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
                 let t = x;
 
                 cipher.encrypt_block_u64(&mut x);
@@ -179,8 +178,10 @@ macro_rules! define_hasher {
                 t_dst[..8].copy_from_slice(&self.t[0].to_le_bytes());
                 t_dst[8..].copy_from_slice(&self.t[1].to_le_bytes());
 
-                for (src, dst) in self.x.iter().zip(x_dst.chunks_exact_mut(8)) {
-                    dst.copy_from_slice(&src.to_le_bytes());
+                let (chunks, tail) = x_dst.as_chunks_mut();
+                assert!(tail.is_empty());
+                for (src, dst) in self.x.iter().zip(chunks) {
+                    *dst = src.to_le_bytes();
                 }
 
                 dst
@@ -190,15 +191,10 @@ macro_rules! define_hasher {
             fn deserialize(
                 serialized_state: &SerializedState<Self>,
             ) -> Result<Self, DeserializeStateError> {
-                let (t_src, x_src) = serialized_state.split_at(16);
-                let t = core::array::from_fn(|i| {
-                    let chunk = &t_src[8 * i..][..8];
-                    u64::from_le_bytes(chunk.try_into().unwrap())
-                });
-                let x = core::array::from_fn(|i| {
-                    let chunk = &x_src[8 * i..][..8];
-                    u64::from_le_bytes(chunk.try_into().unwrap())
-                });
+                let (chunks, tail) = serialized_state.as_chunks();
+                assert!(tail.is_empty());
+                let t = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
+                let x = core::array::from_fn(|i| u64::from_le_bytes(chunks[2 + i]));
                 Ok(Self {
                     t,
                     x,

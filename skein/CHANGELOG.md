@@ -12,8 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `AlgorithmName` implementations ([#930])
 
+### Changed
+- Bumped MSRV to 1.88 ([#990])
+
 [#930]: https://github.com/RustCrypto/hashes/pull/930
 [#984]: https://github.com/RustCrypto/hashes/pull/984
+[#990]: https://github.com/RustCrypto/hashes/pull/990
 
 ## 0.2.0 (2026-04-10)
 ### Added
