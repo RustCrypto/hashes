@@ -1,261 +1,154 @@
 use crate::consts;
 use core::fmt;
 use digest::{
-    HashMarker, InvalidOutputSize, Output,
+    HashMarker, Output, Reset,
     array::Array,
     block_api::{
-        AlgorithmName, Block, BlockSizeUser, Buffer, BufferKindUser, Eager, OutputSizeUser,
-        TruncSide, UpdateCore, VariableOutputCore,
+        AlgorithmName, Block, BlockSizeUser, Buffer, BufferKindUser, Eager, FixedOutputCore,
+        OutputSizeUser, UpdateCore,
     },
     common::hazmat::{DeserializeStateError, SerializableState, SerializedState},
-    typenum::{U32, U40, U64, U80, U128, Unsigned},
+    typenum::{U28, U32, U40, U48, U64, U80, U128, Unsigned},
 };
 
 pub use crate::{sha256::compress256, sha512::compress512};
 
-/// Core block-level SHA-256 hasher with variable output size.
-///
-/// Supports initialization only for 28 and 32 byte output sizes,
-/// i.e. 224 and 256 bits respectively.
-#[derive(Clone)]
-pub struct Sha256VarCore {
-    state: consts::State256,
-    block_len: u64,
-}
-
-impl HashMarker for Sha256VarCore {}
-
-impl BlockSizeUser for Sha256VarCore {
-    type BlockSize = U64;
-}
-
-impl BufferKindUser for Sha256VarCore {
-    type BufferKind = Eager;
-}
-
-impl UpdateCore for Sha256VarCore {
-    #[inline]
-    fn update_blocks(&mut self, blocks: &[Block<Self>]) {
-        self.block_len += blocks.len() as u64;
-        let blocks = Array::cast_slice_to_core(blocks);
-        compress256(&mut self.state, blocks);
-    }
-}
-
-impl OutputSizeUser for Sha256VarCore {
-    type OutputSize = U32;
-}
-
-impl VariableOutputCore for Sha256VarCore {
-    const TRUNC_SIDE: TruncSide = TruncSide::Left;
-
-    #[inline]
-    fn new(output_size: usize) -> Result<Self, InvalidOutputSize> {
-        let state = match output_size {
-            28 => consts::H256_224,
-            32 => consts::H256_256,
-            _ => return Err(InvalidOutputSize),
-        };
-        let block_len = 0;
-        Ok(Self { state, block_len })
-    }
-
-    #[inline]
-    fn finalize_variable_core(&mut self, buffer: &mut Buffer<Self>, out: &mut Output<Self>) {
-        let bs = Self::BlockSize::U64;
-        let bit_len = 8 * (buffer.get_pos() as u64 + bs * self.block_len);
-        buffer.len64_padding_be(bit_len, |b| compress256(&mut self.state, &[b.0]));
-
-        let (chunks, tail) = out.as_chunks_mut();
-        assert!(tail.is_empty());
-
-        for (chunk, val) in chunks.iter_mut().zip(self.state.iter()) {
-            *chunk = val.to_be_bytes();
+macro_rules! impl_sha2_core {
+    (Sha256, $($variant:tt)*) => {
+        impl_sha2_core!(
+            (Sha256, u32, u64, U64, U32, U40, compress256, len64_padding_be),
+            $($variant)*
+        );
+    };
+    (Sha512, $($variant:tt)*) => {
+        impl_sha2_core!(
+            (Sha512, u64, u128, U128, U64, U80, compress512, len128_padding_be),
+            $($variant)*
+        );
+    };
+    (
+        ($family:ident, $word:ty, $len:ty, $block:ty, $state_size:ty,
+         $serialized_size:ty, $compress:ident, $pad:ident),
+        $name:ident, $iv:ident, $out:ty, $alg:literal
+    ) => {
+        #[doc = concat!("Block-level core for ", $alg, ".")]
+        #[derive(Clone)]
+        pub struct $name {
+            state: [$word; 8],
+            block_len: $len,
         }
-    }
-}
 
-impl AlgorithmName for Sha256VarCore {
-    #[inline]
-    fn write_alg_name(f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Sha256")
-    }
-}
+        impl HashMarker for $name {}
 
-impl fmt::Debug for Sha256VarCore {
-    #[inline]
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Sha256VarCore { ... }")
-    }
-}
+        impl BlockSizeUser for $name {
+            type BlockSize = $block;
+        }
 
-impl Drop for Sha256VarCore {
-    fn drop(&mut self) {
+        impl BufferKindUser for $name {
+            type BufferKind = Eager;
+        }
+
+        impl OutputSizeUser for $name {
+            type OutputSize = $out;
+        }
+
+        impl Default for $name {
+            #[inline]
+            fn default() -> Self {
+                Self {
+                    state: consts::$iv,
+                    block_len: 0,
+                }
+            }
+        }
+
+        impl Reset for $name {
+            #[inline]
+            fn reset(&mut self) {
+                *self = Self::default();
+            }
+        }
+
+        impl UpdateCore for $name {
+            #[inline]
+            fn update_blocks(&mut self, blocks: &[Block<Self>]) {
+                self.block_len += blocks.len() as $len;
+                $compress(&mut self.state, Array::cast_slice_to_core(blocks));
+            }
+        }
+
+        impl FixedOutputCore for $name {
+            #[inline]
+            fn finalize_fixed_core(&mut self, buffer: &mut Buffer<Self>, out: &mut Output<Self>) {
+                let bs = Self::BlockSize::USIZE as $len;
+                let bit_len = 8 * (buffer.get_pos() as $len + bs * self.block_len);
+                buffer.$pad(bit_len, |b| $compress(&mut self.state, &[b.0]));
+
+                // SHA-512/224 uses only the first four bytes of its last word.
+                for (chunk, word) in out.chunks_mut(size_of::<$word>()).zip(&self.state) {
+                    chunk.copy_from_slice(&word.to_be_bytes()[..chunk.len()]);
+                }
+            }
+        }
+
+        impl AlgorithmName for $name {
+            fn write_alg_name(f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                write!(f, "{}_{}", stringify!($family), <$out>::USIZE)
+            }
+        }
+
+        impl fmt::Debug for $name {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str(concat!(stringify!($name), " { ... }"))
+            }
+        }
+
+        impl Drop for $name {
+            fn drop(&mut self) {
+                #[cfg(feature = "zeroize")]
+                {
+                    use digest::zeroize::Zeroize;
+                    self.state.zeroize();
+                    self.block_len.zeroize();
+                }
+            }
+        }
+
         #[cfg(feature = "zeroize")]
-        {
-            use digest::zeroize::Zeroize;
-            self.state.zeroize();
-            self.block_len.zeroize();
+        impl digest::zeroize::ZeroizeOnDrop for $name {}
+
+        impl SerializableState for $name {
+            type SerializedStateSize = $serialized_size;
+
+            fn serialize(&self) -> SerializedState<Self> {
+                let mut res = SerializedState::<Self>::default();
+                let (state, len) = res.split_at_mut(<$state_size>::USIZE);
+                let (chunks, tail) = state.as_chunks_mut();
+                assert!(tail.is_empty());
+                for (chunk, word) in chunks.iter_mut().zip(&self.state) {
+                    *chunk = word.to_le_bytes();
+                }
+                len.copy_from_slice(&self.block_len.to_le_bytes());
+                res
+            }
+
+            fn deserialize(
+                serialized_state: &SerializedState<Self>,
+            ) -> Result<Self, DeserializeStateError> {
+                let (state, len) = serialized_state.split::<$state_size>();
+                let (chunks, tail) = state.as_chunks();
+                assert!(tail.is_empty());
+                let state = core::array::from_fn(|i| <$word>::from_le_bytes(chunks[i]));
+                let block_len = <$len>::from_le_bytes(*len.as_ref());
+                Ok(Self { state, block_len })
+            }
         }
-    }
+    };
 }
 
-#[cfg(feature = "zeroize")]
-impl digest::zeroize::ZeroizeOnDrop for Sha256VarCore {}
-
-impl SerializableState for Sha256VarCore {
-    type SerializedStateSize = U40;
-
-    fn serialize(&self) -> SerializedState<Self> {
-        let mut res = SerializedState::<Self>::default();
-        let (state_dst, len_dst) = res.split_at_mut(32);
-
-        let (chunks, tail) = state_dst.as_chunks_mut();
-        assert!(tail.is_empty());
-        for (val, chunk) in self.state.iter().zip(chunks.iter_mut()) {
-            *chunk = val.to_le_bytes();
-        }
-
-        len_dst.copy_from_slice(&self.block_len.to_le_bytes());
-
-        res
-    }
-
-    fn deserialize(
-        serialized_state: &SerializedState<Self>,
-    ) -> Result<Self, DeserializeStateError> {
-        let (serialized_state, serialized_block_len) = serialized_state.split::<U32>();
-
-        let (chunks, tail) = serialized_state.as_chunks();
-        assert!(tail.is_empty());
-        let state = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
-
-        let block_len = u64::from_le_bytes(*serialized_block_len.as_ref());
-
-        Ok(Self { state, block_len })
-    }
-}
-
-/// Core block-level SHA-512 hasher with variable output size.
-///
-/// Supports initialization only for 28, 32, 48, and 64 byte output sizes,
-/// i.e. 224, 256, 384, and 512 bits respectively.
-#[derive(Clone)]
-pub struct Sha512VarCore {
-    state: consts::State512,
-    block_len: u128,
-}
-
-impl HashMarker for Sha512VarCore {}
-
-impl BlockSizeUser for Sha512VarCore {
-    type BlockSize = U128;
-}
-
-impl BufferKindUser for Sha512VarCore {
-    type BufferKind = Eager;
-}
-
-impl UpdateCore for Sha512VarCore {
-    #[inline]
-    fn update_blocks(&mut self, blocks: &[Block<Self>]) {
-        self.block_len += blocks.len() as u128;
-        let blocks = Array::cast_slice_to_core(blocks);
-        compress512(&mut self.state, blocks);
-    }
-}
-
-impl OutputSizeUser for Sha512VarCore {
-    type OutputSize = U64;
-}
-
-impl VariableOutputCore for Sha512VarCore {
-    const TRUNC_SIDE: TruncSide = TruncSide::Left;
-
-    #[inline]
-    fn new(output_size: usize) -> Result<Self, InvalidOutputSize> {
-        let state = match output_size {
-            28 => consts::H512_224,
-            32 => consts::H512_256,
-            48 => consts::H512_384,
-            64 => consts::H512_512,
-            _ => return Err(InvalidOutputSize),
-        };
-        let block_len = 0;
-        Ok(Self { state, block_len })
-    }
-
-    #[inline]
-    fn finalize_variable_core(&mut self, buffer: &mut Buffer<Self>, out: &mut Output<Self>) {
-        let bs = Self::BlockSize::U64 as u128;
-        let bit_len = 8 * (buffer.get_pos() as u128 + bs * self.block_len);
-        buffer.len128_padding_be(bit_len, |b| compress512(&mut self.state, &[b.0]));
-
-        let (chunks, tail) = out.as_chunks_mut();
-        assert!(tail.is_empty());
-
-        for (chunk, val) in chunks.iter_mut().zip(self.state.iter()) {
-            *chunk = val.to_be_bytes();
-        }
-    }
-}
-
-impl AlgorithmName for Sha512VarCore {
-    #[inline]
-    fn write_alg_name(f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Sha512")
-    }
-}
-
-impl fmt::Debug for Sha512VarCore {
-    #[inline]
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Sha512VarCore { ... }")
-    }
-}
-
-impl Drop for Sha512VarCore {
-    fn drop(&mut self) {
-        #[cfg(feature = "zeroize")]
-        {
-            use digest::zeroize::Zeroize;
-            self.state.zeroize();
-            self.block_len.zeroize();
-        }
-    }
-}
-#[cfg(feature = "zeroize")]
-impl digest::zeroize::ZeroizeOnDrop for Sha512VarCore {}
-
-impl SerializableState for Sha512VarCore {
-    type SerializedStateSize = U80;
-
-    fn serialize(&self) -> SerializedState<Self> {
-        let mut res = SerializedState::<Self>::default();
-        let (state_dst, len_dst) = res.split_at_mut(64);
-
-        let (chunks, tail) = state_dst.as_chunks_mut();
-        assert!(tail.is_empty());
-        for (val, chunk) in self.state.iter().zip(chunks.iter_mut()) {
-            *chunk = val.to_le_bytes();
-        }
-
-        len_dst.copy_from_slice(&self.block_len.to_le_bytes());
-
-        res
-    }
-
-    fn deserialize(
-        serialized_state: &SerializedState<Self>,
-    ) -> Result<Self, DeserializeStateError> {
-        let (serialized_state, serialized_block_len) = serialized_state.split::<U64>();
-
-        let (chunks, tail) = serialized_state.as_chunks();
-        assert!(tail.is_empty());
-        let state = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
-
-        let block_len = u128::from_le_bytes(*serialized_block_len.as_ref());
-
-        Ok(Self { state, block_len })
-    }
-}
+impl_sha2_core!(Sha256, Sha224Core, H256_224, U28, "SHA-224");
+impl_sha2_core!(Sha256, Sha256Core, H256_256, U32, "SHA-256");
+impl_sha2_core!(Sha512, Sha384Core, H512_384, U48, "SHA-384");
+impl_sha2_core!(Sha512, Sha512Core, H512_512, U64, "SHA-512");
+impl_sha2_core!(Sha512, Sha512_224Core, H512_224, U28, "SHA-512/224");
+impl_sha2_core!(Sha512, Sha512_256Core, H512_256, U32, "SHA-512/256");
