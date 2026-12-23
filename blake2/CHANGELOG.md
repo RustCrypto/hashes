@@ -8,8 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 0.11.1 (UNRELEASED)
 ### Fixed
 - Zeroization with enabled `reset` crate feature ([#966])
+- Panic in `new_with_salt_and_personal` on too long key, salt or persona ([#969])
 
 [#966]: https://github.com/RustCrypto/hashes/pull/966
+[#969]: https://github.com/RustCrypto/hashes/pull/969
 
 ## 0.11.0 (2026-08-26)
 ### Added

@@ -49,3 +49,27 @@ fn blake2b_mac_persona() {
         ),
     );
 }
+
+#[test]
+fn blake2b_mac_salt_personal_limits() {
+    let key = [1u8; 128];
+    // Maximum key size is 64 bytes, maximum salt and persona size is 16 bytes.
+    assert!(
+        Blake2bMac512::new_with_salt_and_personal(Some(&key[..64]), &[0; 16], &[0; 16]).is_ok()
+    );
+    assert!(Blake2bMac512::new_with_salt_and_personal(Some(&key[..65]), &[], &[]).is_err());
+    assert!(Blake2bMac512::new_with_salt_and_personal(Some(&key[..128]), &[], &[]).is_err());
+    assert!(Blake2bMac512::new_with_salt_and_personal(None, &[0; 17], &[]).is_err());
+    assert!(Blake2bMac512::new_with_salt_and_personal(None, &[], &[0; 32]).is_err());
+}
+
+#[test]
+fn blake2s_mac_salt_personal_limits() {
+    let key = [1u8; 64];
+    // Maximum key size is 32 bytes, maximum salt and persona size is 8 bytes.
+    assert!(Blake2sMac256::new_with_salt_and_personal(Some(&key[..32]), &[0; 8], &[0; 8]).is_ok());
+    assert!(Blake2sMac256::new_with_salt_and_personal(Some(&key[..33]), &[], &[]).is_err());
+    assert!(Blake2sMac256::new_with_salt_and_personal(Some(&key[..64]), &[], &[]).is_err());
+    assert!(Blake2sMac256::new_with_salt_and_personal(None, &[0; 9], &[]).is_err());
+    assert!(Blake2sMac256::new_with_salt_and_personal(None, &[], &[0; 16]).is_err());
+}
