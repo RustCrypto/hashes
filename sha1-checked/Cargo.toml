@@ -12,8 +12,8 @@ categories = ["cryptography", "no-std"]
 description = "SHA-1 hash function with collision detection"
 
 exclude = [
-    "sha1-checked/tests/data/shattered-1.pdf",
-    "sha1-checked/tests/data/shattered-2.pdf",
+    "/tests/data/shattered-1.pdf",
+    "/tests/data/shattered-2.pdf",
 ]
 
 [dependencies]
