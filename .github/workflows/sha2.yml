@@ -96,6 +96,8 @@ jobs:
         with:
           prepare: ${{ matrix.prepare }}
           package: ${{ github.workflow }}
+      - name: Check sha2 support by CPU
+        run: grep -m1 '^Features' /proc/cpuinfo | grep -qw sha2
       - name: Check sha3 support by CPU
         run: grep -m1 '^Features' /proc/cpuinfo | grep -qw sha3
       - run: cargo test --no-default-features
@@ -103,10 +105,10 @@ jobs:
       - run: cargo test --all-features
       - run: cargo test --all-features
         env:
-          RUSTFLAGS: -Dwarnings --cfg sha2_256_backend="aarch64-sha2"
+          RUSTFLAGS: -Dwarnings --cfg sha2_256_backend="aarch64-sha2" -C target-feature=+sha2
       - run: cargo test --all-features
         env:
-          RUSTFLAGS: -Dwarnings --cfg sha2_512_backend="aarch64-sha3"
+          RUSTFLAGS: -Dwarnings --cfg sha2_512_backend="aarch64-sha3" -C target-feature=+sha3
       - run: cargo test --all-features
         env:
           RUSTFLAGS: -Dwarnings --cfg sha2_backend="soft"

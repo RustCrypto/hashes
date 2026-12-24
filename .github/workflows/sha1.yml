@@ -99,7 +99,7 @@ jobs:
       - run: cargo test --all-features
       - run: cargo test --all-features
         env:
-          RUSTFLAGS: -Dwarnings --cfg sha1_backend="aarch64-sha2"
+          RUSTFLAGS: -Dwarnings --cfg sha1_backend="aarch64-sha2" -C target-feature=+sha2
       - run: cargo test --all-features
         env:
           RUSTFLAGS: -Dwarnings --cfg sha1_backend="soft"
