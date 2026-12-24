@@ -82,9 +82,8 @@ jobs:
         env:
           RUSTFLAGS: -Dwarnings --cfg sha2_backend="soft" --cfg sha2_backend_soft="compact"
 
-  # macOS tests
-  macos:
-    runs-on: macos-latest
+  linux-arm:
+    runs-on: ubuntu-26.04-arm
     strategy:
       matrix:
         prepare:
@@ -97,6 +96,8 @@ jobs:
         with:
           prepare: ${{ matrix.prepare }}
           package: ${{ github.workflow }}
+      - name: Check sha3 support by CPU
+        run: grep -m1 '^Features' /proc/cpuinfo | grep -qw sha3
       - run: cargo test --no-default-features
       - run: cargo test
       - run: cargo test --all-features
@@ -121,7 +122,6 @@ jobs:
           - msrv
           - stable
         target:
-          - aarch64-unknown-linux-gnu
           - powerpc-unknown-linux-gnu
     defaults:
       run:
