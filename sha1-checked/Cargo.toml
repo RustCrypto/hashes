@@ -11,9 +11,11 @@ keywords = ["sha1", "hash", "digest"]
 categories = ["cryptography", "no-std"]
 description = "SHA-1 hash function with collision detection"
 
+# Exclude PDF tests to reduce package size
 exclude = [
     "/tests/data/shattered-1.pdf",
     "/tests/data/shattered-2.pdf",
+    "/tests/shattered_pdfs.rs",
 ]
 
 [dependencies]
