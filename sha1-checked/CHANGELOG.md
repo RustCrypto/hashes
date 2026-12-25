@@ -13,12 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Edition changed to 2024 and MSRV bumped to 1.85 ([#652])
 - Relax MSRV policy and allow MSRV bumps in patch releases
 - Update to `digest` v0.11
+- Bumped MSRV to 1.88 ([#990])
 
 ### Removed
 - `std` crate feature ([#678])
 
 [#652]: https://github.com/RustCrypto/hashes/pull/652
 [#678]: https://github.com/RustCrypto/hashes/pull/678
+[#990]: https://github.com/RustCrypto/hashes/pull/990
 
 ## 0.10.0 (2024-03-27)
 - Initial release

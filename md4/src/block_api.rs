@@ -58,8 +58,10 @@ impl FixedOutputCore for Md4Core {
         let mut state = self.state;
         buffer.len64_padding_le(bits_len, |block| compress(&mut state, block.as_ref()));
 
-        for (chunk, v) in out.chunks_exact_mut(4).zip(state.iter()) {
-            chunk.copy_from_slice(&v.to_le_bytes());
+        let (chunks, tail) = out.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (chunk, v) in chunks.iter_mut().zip(state) {
+            *chunk = v.to_le_bytes();
         }
     }
 }
@@ -113,8 +115,10 @@ impl SerializableState for Md4Core {
     fn serialize(&self) -> SerializedState<Self> {
         let mut serialized_state = SerializedState::<Self>::default();
 
-        for (val, chunk) in self.state.iter().zip(serialized_state.chunks_exact_mut(4)) {
-            chunk.copy_from_slice(&val.to_le_bytes());
+        let (chunks, tail) = serialized_state.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.state.iter().zip(chunks) {
+            *chunk = val.to_le_bytes();
         }
 
         serialized_state[16..].copy_from_slice(&self.block_len.to_le_bytes());
@@ -126,10 +130,9 @@ impl SerializableState for Md4Core {
     ) -> Result<Self, DeserializeStateError> {
         let (serialized_state, serialized_block_len) = serialized_state.split::<U16>();
 
-        let mut state = [0; STATE_LEN];
-        for (val, chunk) in state.iter_mut().zip(serialized_state.chunks_exact(4)) {
-            *val = u32::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_state.as_chunks();
+        assert!(tail.is_empty());
+        let state = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
         let block_len = u64::from_le_bytes(*serialized_block_len.as_ref());
 

@@ -29,10 +29,10 @@ pub(crate) fn compress(state: &mut [u32; 4], input: &[u8; 64]) {
     let [mut a, mut b, mut c, mut d] = state.map(Wrapping);
 
     // load block to data
-    let mut data = [Wrapping(0u32); 16];
-    for (o, chunk) in data.iter_mut().zip(input.chunks_exact(4)) {
-        *o = Wrapping(u32::from_le_bytes(chunk.try_into().unwrap()));
-    }
+    let (chunks, tail) = input.as_chunks();
+    assert!(tail.is_empty());
+    let data: [Wrapping<u32>; 16] =
+        core::array::from_fn(|i| Wrapping(u32::from_le_bytes(chunks[i])));
 
     // round 1
     for &i in &[0, 4, 8, 12] {

@@ -31,15 +31,14 @@ pub(crate) fn serialize<const RATE: usize>(
     cursor: &SpongeCursor<RATE>,
 ) -> [u8; 201] {
     let mut ser_state = [0u8; 201];
-    // TODO(MSRV-1.88): use `ser_state.as_chunks_mut()`
-    let [state_dst @ .., cursor_dst] = &mut ser_state;
 
-    let state_dst_chunks = state_dst.chunks_exact_mut(size_of::<u64>());
+    let (state_dst_chunks, cursor_src) = ser_state.as_chunks_mut();
+    assert_eq!(cursor_src.len(), 1);
     for (src, dst) in state.iter().zip(state_dst_chunks) {
-        dst.copy_from_slice(&src.to_le_bytes());
+        *dst = src.to_le_bytes();
     }
 
-    *cursor_dst = cursor.raw_pos();
+    cursor_src[0] = cursor.raw_pos();
     ser_state
 }
 
@@ -47,17 +46,10 @@ pub(crate) fn serialize<const RATE: usize>(
 pub(crate) fn deserialize<const RATE: usize>(
     ser_state: &[u8; 201],
 ) -> Option<(State1600, SpongeCursor<RATE>)> {
-    // TODO(MSRV-1.88): use `ser_state.as_chunks()`
-    let [state_src @ .., cursor_src] = ser_state;
+    let (state_src_chunks, cursor_src) = ser_state.as_chunks();
+    assert_eq!(cursor_src.len(), 1);
+    let state = core::array::from_fn(|i| u64::from_le_bytes(state_src_chunks[i]));
 
-    let n = size_of::<u64>();
-    let state = core::array::from_fn(|i| {
-        let chunk = state_src[n * i..][..n]
-            .try_into()
-            .expect("chunk has correct length");
-        u64::from_le_bytes(chunk)
-    });
-
-    let cursor = SpongeCursor::new(*cursor_src)?;
+    let cursor = SpongeCursor::new(cursor_src[0])?;
     Some((state, cursor))
 }

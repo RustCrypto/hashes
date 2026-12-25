@@ -52,8 +52,10 @@ impl FixedOutputCore for Sm3Core {
 
         let mut h = self.h;
         buffer.len64_padding_be(bit_len, |b| compress(&mut h, &[b.0]));
-        for (chunk, v) in out.chunks_exact_mut(4).zip(h.iter()) {
-            chunk.copy_from_slice(&v.to_be_bytes());
+        let (chunks, tail) = out.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (chunk, v) in chunks.iter_mut().zip(h) {
+            *chunk = v.to_be_bytes();
         }
     }
 }
@@ -107,8 +109,10 @@ impl SerializableState for Sm3Core {
     fn serialize(&self) -> SerializedState<Self> {
         let mut serialized_h = SerializedState::<Self>::default();
 
-        for (val, chunk) in self.h.iter().zip(serialized_h.chunks_exact_mut(4)) {
-            chunk.copy_from_slice(&val.to_le_bytes());
+        let (chunks, tail) = serialized_h.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.h.iter().zip(chunks) {
+            *chunk = val.to_le_bytes();
         }
 
         serialized_h[32..].copy_from_slice(&self.block_len.to_le_bytes());
@@ -120,10 +124,9 @@ impl SerializableState for Sm3Core {
     ) -> Result<Self, DeserializeStateError> {
         let (serialized_h, serialized_block_len) = serialized_state.split::<U32>();
 
-        let mut h = [0; H_LEN];
-        for (val, chunk) in h.iter_mut().zip(serialized_h.chunks_exact(4)) {
-            *val = u32::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_h.as_chunks();
+        assert!(tail.is_empty());
+        let h = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
         let block_len = u64::from_le_bytes(*serialized_block_len.as_ref());
 

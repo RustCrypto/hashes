@@ -49,10 +49,9 @@ fn key_schedule(x: &mut [u64; 8]) {
 }
 
 pub(crate) fn compress(state: &mut [u64; 3], raw_block: &[u8; 64]) {
-    let mut block: [u64; 8] = Default::default();
-    for (o, chunk) in block.iter_mut().zip(raw_block.chunks_exact(8)) {
-        *o = u64::from_le_bytes(chunk.try_into().unwrap());
-    }
+    let (chunks, tail) = raw_block.as_chunks();
+    assert!(tail.is_empty());
+    let mut block = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
     let [mut a, mut b, mut c] = *state;
 
     pass(&mut a, &mut b, &mut c, &block, 5);

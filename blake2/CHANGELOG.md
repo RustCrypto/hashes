@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Zeroization with enabled `reset` crate feature ([#966])
 
+### Changed
+- Bumped MSRV to 1.88 ([#990])
+
 [#966]: https://github.com/RustCrypto/hashes/pull/966
+[#990]: https://github.com/RustCrypto/hashes/pull/990
 
 ## 0.11.0 (2026-08-26)
 ### Added

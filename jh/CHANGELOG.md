@@ -10,8 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implementation of the `SerializableState` trait ([#889])
 - Cover reset behavior in integration tests ([#956])
 
+### Changed
+- Bumped MSRV to 1.88 ([#990])
+
 [#889]: https://github.com/RustCrypto/hashes/pull/889
 [#956]: https://github.com/RustCrypto/hashes/pull/956
+[#990]: https://github.com/RustCrypto/hashes/pull/990
 
 ## 0.2.0 (2026-03-27)
 ### Added

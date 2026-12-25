@@ -40,12 +40,11 @@ fn g(a: u32, k: u32, s: &SBox) -> u32 {
 
 #[allow(clippy::needless_range_loop)]
 fn encrypt(msg: &mut [u8], key: Block, sbox: &SBox) {
-    let mut k = [0u32; 8];
     let mut a = u32::from_le_bytes(msg[0..4].try_into().unwrap());
     let mut b = u32::from_le_bytes(msg[4..8].try_into().unwrap());
-    for (o, chunk) in k.iter_mut().zip(key.chunks_exact(4)) {
-        *o = u32::from_le_bytes(chunk.try_into().unwrap());
-    }
+    let (chunks, tail) = key.as_chunks();
+    assert!(tail.is_empty());
+    let k: [u32; 8] = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
     for _ in 0..3 {
         for i in 0..8 {
@@ -65,11 +64,7 @@ fn encrypt(msg: &mut [u8], key: Block, sbox: &SBox) {
 }
 
 fn x(a: &Block, b: &Block) -> Block {
-    let mut out = Block::default();
-    for i in 0..32 {
-        out[i] = a[i] ^ b[i];
-    }
-    out
+    core::array::from_fn(|i| a[i] ^ b[i])
 }
 
 fn x_mut(a: &mut Block, b: &Block) {
@@ -178,8 +173,10 @@ impl<P: Gost94Params> Gost94Core<P> {
 
     fn update_sigma(&mut self, m: &Block) {
         let mut carry = 0;
-        for (a, chunk) in self.sigma.iter_mut().zip(m.chunks_exact(8)) {
-            let b = u64::from_le_bytes(chunk.try_into().unwrap());
+        let (chunks, tail) = m.as_chunks();
+        assert!(tail.is_empty());
+        for (a, chunk) in self.sigma.iter_mut().zip(chunks) {
+            let b = u64::from_le_bytes(*chunk);
             adc(a, b, &mut carry);
         }
     }
@@ -231,13 +228,17 @@ impl<P: Gost94Params> FixedOutputCore for Gost94Core<P> {
         }
 
         let mut buf = Block::default();
-        for (o, v) in buf.chunks_exact_mut(8).zip(self.n.iter()) {
-            o.copy_from_slice(&v.to_le_bytes());
+        let (chunks, tail) = buf.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (o, v) in chunks.iter_mut().zip(self.n) {
+            *o = v.to_le_bytes();
         }
         self.f(&buf);
 
-        for (o, v) in buf.chunks_exact_mut(8).zip(self.sigma.iter()) {
-            o.copy_from_slice(&v.to_le_bytes());
+        let (chunks, tail) = buf.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (o, v) in chunks.iter_mut().zip(self.sigma) {
+            *o = v.to_le_bytes();
         }
         self.f(&buf);
 
@@ -310,13 +311,17 @@ impl<P: Gost94Params> SerializableState for Gost94Core<P> {
         let serialized_h = Array::<_, U32>::from(self.h);
 
         let mut serialized_n = Array::<_, U32>::default();
-        for (val, chunk) in self.n.iter().zip(serialized_n.chunks_exact_mut(8)) {
-            chunk.copy_from_slice(&val.to_le_bytes());
+        let (chunks, tail) = serialized_n.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.n.iter().zip(chunks) {
+            *chunk = val.to_le_bytes();
         }
 
         let mut serialized_sigma = Array::<_, U32>::default();
-        for (val, chunk) in self.sigma.iter().zip(serialized_sigma.chunks_exact_mut(8)) {
-            chunk.copy_from_slice(&val.to_le_bytes());
+        let (chunks, tail) = serialized_sigma.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.sigma.iter().zip(chunks) {
+            *chunk = val.to_le_bytes();
         }
 
         serialized_h.concat(serialized_n).concat(serialized_sigma)
@@ -328,15 +333,13 @@ impl<P: Gost94Params> SerializableState for Gost94Core<P> {
         let (serialized_h, remaining_buffer) = serialized_state.split::<U32>();
 
         let (serialized_n, serialized_sigma) = remaining_buffer.split::<U32>();
-        let mut n = [0; 4];
-        for (val, chunk) in n.iter_mut().zip(serialized_n.chunks_exact(8)) {
-            *val = u64::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_n.as_chunks();
+        assert!(tail.is_empty());
+        let n = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
 
-        let mut sigma = [0; 4];
-        for (val, chunk) in sigma.iter_mut().zip(serialized_sigma.chunks_exact(8)) {
-            *val = u64::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_sigma.as_chunks();
+        assert!(tail.is_empty());
+        let sigma = core::array::from_fn(|i| u64::from_le_bytes(chunks[i]));
 
         Ok(Self {
             h: serialized_h.into(),

@@ -147,12 +147,9 @@ impl ShabalVarCore {
 
 #[inline]
 fn read_m(input: &Block) -> M {
-    let mut m = [Wrapping(0); 16];
-    for (o, chunk) in m.iter_mut().zip(input.chunks_exact(4)) {
-        let a = chunk.try_into().unwrap();
-        *o = Wrapping(u32::from_le_bytes(a));
-    }
-    m
+    let (chunks, tail) = input.as_chunks();
+    assert!(tail.is_empty());
+    core::array::from_fn(|i| Wrapping(u32::from_le_bytes(chunks[i])))
 }
 
 impl HashMarker for ShabalVarCore {}
@@ -222,8 +219,10 @@ impl VariableOutputCore for ShabalVarCore {
             self.perm(&m);
         }
 
-        for (chunk, v) in out.chunks_exact_mut(4).zip(self.b.iter()) {
-            chunk.copy_from_slice(&v.0.to_le_bytes());
+        let (chunks, tail) = out.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (chunk, v) in chunks.iter_mut().zip(self.b) {
+            *chunk = v.0.to_le_bytes();
         }
     }
 }
@@ -263,18 +262,24 @@ impl SerializableState for ShabalVarCore {
 
     fn serialize(&self) -> SerializedState<Self> {
         let mut serialized_a = Array::<_, U48>::default();
-        for (val, chunk) in self.a.iter().zip(serialized_a.chunks_exact_mut(4)) {
-            chunk.copy_from_slice(&val.0.to_le_bytes());
+        let (chunks, tail) = serialized_a.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.a.iter().zip(chunks) {
+            *chunk = val.0.to_le_bytes();
         }
 
         let mut serialized_b = Array::<_, U64>::default();
-        for (val, chunk) in self.b.iter().zip(serialized_b.chunks_exact_mut(4)) {
-            chunk.copy_from_slice(&val.0.to_le_bytes());
+        let (chunks, tail) = serialized_b.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.b.iter().zip(chunks) {
+            *chunk = val.0.to_le_bytes();
         }
 
         let mut serialized_c = Array::<_, U64>::default();
-        for (val, chunk) in self.c.iter().zip(serialized_c.chunks_exact_mut(4)) {
-            chunk.copy_from_slice(&val.0.to_le_bytes());
+        let (chunks, tail) = serialized_c.as_chunks_mut();
+        assert!(tail.is_empty());
+        for (val, chunk) in self.c.iter().zip(chunks) {
+            *chunk = val.0.to_le_bytes();
         }
 
         let mut serialized_w = Array::<_, U8>::default();
@@ -290,22 +295,19 @@ impl SerializableState for ShabalVarCore {
         serialized_state: &SerializedState<Self>,
     ) -> Result<Self, DeserializeStateError> {
         let (serialized_a, remaining_buffer) = serialized_state.split::<U48>();
-        let mut a = [0; 12];
-        for (val, chunk) in a.iter_mut().zip(serialized_a.chunks_exact(4)) {
-            *val = u32::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_a.as_chunks();
+        assert!(tail.is_empty());
+        let a = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
         let (serialized_b, remaining_buffer) = remaining_buffer.split::<U64>();
-        let mut b = [0; 16];
-        for (val, chunk) in b.iter_mut().zip(serialized_b.chunks_exact(4)) {
-            *val = u32::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_b.as_chunks();
+        assert!(tail.is_empty());
+        let b = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
         let (serialized_c, serialized_w) = remaining_buffer.split::<U64>();
-        let mut c = [0; 16];
-        for (val, chunk) in c.iter_mut().zip(serialized_c.chunks_exact(4)) {
-            *val = u32::from_le_bytes(chunk.try_into().unwrap());
-        }
+        let (chunks, tail) = serialized_c.as_chunks();
+        assert!(tail.is_empty());
+        let c = core::array::from_fn(|i| u32::from_le_bytes(chunks[i]));
 
         let w = Wrapping(u64::from_le_bytes(*serialized_w.as_ref()));
 

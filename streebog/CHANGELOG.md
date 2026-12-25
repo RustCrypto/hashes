@@ -8,8 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 0.11.1 (UNRELEASED)
 ### Changed
 - Minor tweak of internal implementation ([#925])
+- Bumped MSRV to 1.88 ([#990])
 
 [#925]: https://github.com/RustCrypto/hashes/pull/925
+[#990]: https://github.com/RustCrypto/hashes/pull/990
 
 ## 0.11.0 (2026-03-27)
 ### Added
