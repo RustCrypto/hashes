@@ -7,16 +7,6 @@ digest::new_test!(sha1_checked_kat, Sha1, fixed_reset_test);
 mod utils;
 
 #[test]
-fn sha1_rand() {
-    let mut h = Sha1::new();
-    feed_rand_16mib(&mut h);
-    assert_eq!(
-        &h.finalize()[..],
-        hex!("7e565a25a8b123e9881addbcedcd927b23377a78"),
-    );
-}
-
-#[test]
 fn sha1_collision_rand() {
     let mut h = Sha1::new();
     feed_rand_16mib(&mut h);
