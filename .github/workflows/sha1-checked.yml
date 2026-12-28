@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/sha1-checked.yml"
       - "sha1-checked/**"
+      - "sha1/**"
       - "Cargo.*"
   push:
     branches: master
